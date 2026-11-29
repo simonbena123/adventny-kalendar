@@ -10,7 +10,8 @@ export default {async fetch(req,env){
  const u=new URL(req.url),p=u.pathname;
  if(!/^\d{4}$/.test(env.CALENDAR_PIN||'')||!env.SESSION_SECRET||env.SESSION_SECRET.length<32||!env.LOGIN_LIMIT)return reply('Kalendár sa pripravuje.',503);
  if(p==='/login'&&req.method==='POST'){
- if(req.headers.get('Origin')!==u.origin)return reply('Forbidden',403);
+ const origin=req.headers.get('Origin'), site=req.headers.get('Sec-Fetch-Site'), referer=req.headers.get('Referer');
+ if(origin ? origin!==u.origin : !(site==='same-origin'||(referer&&referer.startsWith(u.origin+'/'))))return reply('Otvor kalendár priamo v Safari a skús znova.',403);
  const limit=await env.LOGIN_LIMIT.limit({key:req.headers.get('CF-Connecting-IP')||'unknown'});if(!limit.success)return reply('Príliš veľa pokusov. Skús o minútu.',429,{'Retry-After':'60'});
  if(!(req.headers.get('Content-Type')||'').startsWith('application/x-www-form-urlencoded'))return reply('Bad request',400);
  const body=await req.text();if(body.length>128)return reply('Bad request',400);

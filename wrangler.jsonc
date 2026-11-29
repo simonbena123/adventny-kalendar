@@ -16,5 +16,11 @@
         "period": 60
       }
     }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "CALENDAR_DATA",
+      "id": "a9643c978c004d47b1a6d65978062eba"
+    }
   ]
 }

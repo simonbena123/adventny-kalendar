@@ -79,10 +79,10 @@ function renderText(d, c) {
 }
 function renderLetter(d, c) {
   const letter = el('article'); letter.className = 'love-letter';
-  letter.append(el('div', '✧ ❦ ✧').className = 'letter-ornament');
+  const ornament = el('div', '✧ ❦ ✧'); ornament.className = 'letter-ornament'; letter.append(ornament);
   if (c.title) letter.append(el('h3', c.title));
   const p = el('p', c.text || ''); letter.append(p);
-  letter.append(el('div', 's láskou tvoj Šimi').className = 'letter-end');
+  const signature = el('div', 's láskou tvoj Šimi'); signature.className = 'letter-end'; letter.append(signature);
   d.append(letter);
 }
 function renderVoucher(d, c, n) {

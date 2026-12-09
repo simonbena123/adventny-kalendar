@@ -65,6 +65,7 @@ function show(n) {
     markOpened(n);
     if (c.type === 'riddle') renderRiddle(d, c);
     else if (c.type === 'matching_game') renderMatchingGame(d, c);
+    else if (c.type === 'gift_pick') renderGiftPick(d, c, n);
     else if (c.type === 'letter') renderLetter(d, c);
     else if (c.type === 'voucher') renderVoucher(d, c, n);
     else if (c.type === 'scratch') renderScratch(d, c);
@@ -72,6 +73,56 @@ function show(n) {
     else renderText(d, c);
   }
   if (!modal.open) modal.showModal();
+}
+function renderGiftPick(d, c, n) {
+  const prizes = Array.isArray(c.prizes) ? c.prizes.slice(0, 4) : [];
+  if (prizes.length !== 4 || prizes.some(x => typeof x !== 'string' || !x.trim())) {
+    d.append(el('p', 'Darčeky sa nepodarilo načítať. Skús obnoviť stránku. ♡'));
+    return;
+  }
+  const wrap = el('section'); wrap.className = 'gift-pick';
+  const intro = el('p', c.text || 'Vyber si jeden darček, bubi. Každý skrýva malé prekvapenie, ale vybrať si môžeš iba jeden. ♡');
+  intro.style.cssText = 'text-align:center;margin:8px 0 18px';
+  const grid = el('div');
+  grid.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0';
+  const key = 'advent-gift-' + n;
+  let chosen = localStorage.getItem(key);
+  const reveal = () => {
+    wrap.querySelector('.gift-result')?.remove();
+    if (chosen === null) return;
+    const i = Number(chosen);
+    if (!Number.isInteger(i) || i < 0 || i > 3) { chosen = null; localStorage.removeItem(key); return; }
+    const result = el('section'); result.className = 'gift-result';
+    result.style.cssText = 'text-align:center;padding:12px 4px;animation:gift-result-in .5s ease';
+    result.append(el('div', '✨'), el('h3', 'Toto si vyhrala, bubi! ♡'), el('p', prizes[i]), el('p', 'A pozri, čo všetko si ešte mohla dostať…'));
+    const others = el('div'); others.style.cssText = 'margin-top:12px;padding:10px;border-radius:14px;background:#f6e8df;text-align:left';
+    prizes.forEach((prize, j) => { if (j !== i) { const p = el('p', '🎁 ' + prize); p.style.margin = '7px 0'; others.append(p); } });
+    result.append(others); wrap.append(result);
+  };
+  prizes.forEach((prize, i) => {
+    const b = el('button'); b.type = 'button'; b.className = 'gift-card';
+    b.style.cssText = 'min-height:118px;border:1px solid #d8b9b5;border-radius:18px;background:linear-gradient(145deg,#fff8ef,#f1d8d5);color:#742e3c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:0 5px 14px #742e3c12';
+    b.append(el('span', '🎁'), el('small', 'Darček ' + (i + 1)));
+    b.querySelector('span').style.fontSize = '38px';
+    if (chosen !== null) {
+      b.disabled = true;
+      b.style.opacity = String(i === Number(chosen) ? 1 : .22);
+      b.style.filter = i === Number(chosen) ? 'none' : 'grayscale(1)';
+      if (i === Number(chosen)) b.style.outline = '2px solid #b88a43';
+    } else {
+      b.addEventListener('click', () => {
+        if (chosen !== null) return;
+        chosen = String(i); localStorage.setItem(key, chosen);
+        b.style.transform = 'scale(1.08)';
+        setTimeout(() => { grid.querySelectorAll('button').forEach((x, j) => {
+          x.disabled = true; x.style.opacity = j === i ? '1' : '.22'; x.style.filter = j === i ? 'none' : 'grayscale(1)';
+          if (j === i) x.style.outline = '2px solid #b88a43';
+        }); reveal(); }, 350);
+      });
+    }
+    grid.append(b);
+  });
+  wrap.append(intro, grid); d.append(wrap); reveal();
 }
 function renderText(d, c) {
   if (c.title) d.append(el('h3', c.title));

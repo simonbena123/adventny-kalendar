@@ -63,7 +63,8 @@ function show(n) {
   else if (!c) d.append(el('p', 'Prekvapenie sa ešte pripravuje. ♡'));
   else {
     markOpened(n);
-    if (c.type === 'riddle') renderRiddle(d, c);
+    if (c.type === 'wordle') renderWordle(d, c);
+    else if (c.type === 'riddle') renderRiddle(d, c);
     else if (c.type === 'matching_game') renderMatchingGame(d, c);
     else if (c.type === 'gift_pick') renderGiftPick(d, c, n);
     else if (c.type === 'letter') renderLetter(d, c);
@@ -164,6 +165,88 @@ function renderMedia(d, c) {
     d.append(media);
   } else d.append(el('p', 'Médium sa nepodarilo načítať. ♡'));
 }
+
+function renderWordle(d, c) {
+  const answer = 'PRDKA';
+  d.append(el('h3', c.title || 'Wordle ♡'));
+  if (c.text) {
+    const hint = el('p', c.text);
+    hint.style.cssText = 'white-space:pre-wrap;text-align:center;line-height:1.65;margin:10px 0 18px';
+    d.append(hint);
+  }
+  const board = el('div');
+  board.style.cssText = 'display:grid;grid-template-rows:repeat(6,42px);gap:7px;max-width:290px;margin:18px auto';
+  const input = el('input');
+  input.type = 'text'; input.maxLength = 5; input.autocomplete = 'off';
+  input.autocapitalize = 'characters'; input.spellcheck = false;
+  input.placeholder = 'NAPÍŠ 5 PÍSMEN';
+  input.style.cssText = 'width:100%;max-width:290px;margin:8px auto;padding:13px;border:1px solid #d8b9b5;border-radius:12px;font:700 18px system-ui;letter-spacing:4px;text-align:center;text-transform:uppercase;color:#742e3c;background:#fffaf2;display:block';
+  const submit = action('Potvrdiť tip ♡', submitGuess);
+  const reset = action('Resetovať hru ↻', resetGame);
+  const status = el('p', 'Máš 6 pokusov. Veľa šťastia! ♡');
+  status.style.cssText = 'min-height:42px;text-align:center;font-size:14px';
+  let guesses = [], finished = false;
+  function paint() {
+    board.replaceChildren();
+    for (let row = 0; row < 6; row++) {
+      const line = el('div');
+      line.style.cssText = 'display:grid;grid-template-columns:repeat(5,1fr);gap:6px';
+      for (let col = 0; col < 5; col++) {
+        const cell = el('div');
+        const guess = guesses[row];
+        cell.textContent = guess ? guess.word[col] : '';
+        let color = '#fffaf2', ink = '#742e3c', border = '#d8b9b5';
+        if (guess) {
+          color = guess.colors[col] === 'green' ? '#54865f' : guess.colors[col] === 'yellow' ? '#c3a044' : '#77777a';
+          ink = '#ffffff'; border = color;
+        }
+        cell.style.cssText = 'display:grid;place-items:center;border:1px solid '+border+';border-radius:7px;background:'+color+';color:'+ink+';font:700 20px system-ui;min-width:0';
+        line.append(cell);
+      }
+      board.append(line);
+    }
+  }
+  function score(word) {
+    const colors = Array(5).fill('gray');
+    const remaining = {};
+    for (let i = 0; i < 5; i++) {
+      if (word[i] === answer[i]) colors[i] = 'green';
+      else remaining[answer[i]] = (remaining[answer[i]] || 0) + 1;
+    }
+    for (let i = 0; i < 5; i++) {
+      if (colors[i] === 'green') continue;
+      if (remaining[word[i]] > 0) { colors[i] = 'yellow'; remaining[word[i]]--; }
+    }
+    return colors;
+  }
+  function submitGuess() {
+    if (finished) return;
+    const word = input.value.toUpperCase().replace(/[^A-Z]/g, '');
+    if (word.length !== 5) { status.textContent = 'Napíš presne 5 písmen. ♡'; return; }
+    const colors = score(word);
+    guesses.push({word, colors});
+    input.value = '';
+    paint();
+    if (word === answer) {
+      finished = true; input.disabled = true; submit.disabled = true;
+      status.textContent = 'ODHALILA SI SVOJU PRAVÚ IDENTITU. 💨😂';
+    } else if (guesses.length === 6) {
+      finished = true; input.disabled = true; submit.disabled = true;
+      status.textContent = 'Šesť pokusov je za tebou! Tajné slovo bolo PRDKA. 😂';
+    } else {
+      status.textContent = 'Zostáva ' + (6 - guesses.length) + ' ' + (6 - guesses.length === 1 ? 'pokus' : 'pokusy') + '. Skús znova! ♡';
+    }
+  }
+  function resetGame() {
+    guesses = []; finished = false; input.disabled = false; submit.disabled = false;
+    input.value = ''; status.textContent = 'Nová hra! Máš 6 pokusov. ♡'; paint(); input.focus();
+  }
+  input.addEventListener('input', () => { input.value = input.value.replace(/[^a-zA-Z]/g, '').slice(0,5).toUpperCase(); });
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') submitGuess(); });
+  d.append(board, input, submit, reset, status);
+  paint();
+}
+
 function renderRiddle(d, c) {
   d.append(el('h3', c.title || 'Kde sme to boli? ♡'));
   const clues = el('p', c.text || ''); clues.style.whiteSpace = 'pre-wrap'; d.append(clues);

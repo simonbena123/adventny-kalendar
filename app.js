@@ -68,6 +68,7 @@ function show(n) {
     else if (c.type === 'matching_game') renderMatchingGame(d, c);
     else if (c.type === 'quote_matching_game') renderQuoteMatchingGame(d, c);
     else if (c.type === 'gift_pick') renderGiftPick(d, c, n);
+    else if (c.type === 'photo_flashback') renderPhotoFlashback(d, c);
     else if (c.type === 'letter') renderLetter(d, c);
     else if (c.type === 'voucher') renderVoucher(d, c, n);
     else if (c.type === 'scratch') renderScratch(d, c);
@@ -75,6 +76,21 @@ function show(n) {
     else renderText(d, c);
   }
   if (!modal.open) modal.showModal();
+}
+function renderPhotoFlashback(d, c) {
+  const wrap = el('article'); wrap.className = 'photo-flashback';
+  const date = el('div', c.flashbackDate || '13. DECEMBER 2025'); date.className = 'flashback-date';
+  const quote = el('h3', '„' + (c.flashbackQuote || '') + '“'); quote.className = 'flashback-quote';
+  const attribution = el('p', c.flashbackAttribution || ''); attribution.className = 'flashback-attribution';
+  const photos = Array.isArray(c.gallery) ? c.gallery.slice(0, 50) : [];
+  const gallery = el('div'); gallery.className = 'flashback-gallery';
+  photos.forEach((src, i) => { const frame = el('figure'); frame.className = 'flashback-photo photo-' + (i % 6); const img = el('img'); img.src = src; img.alt = 'Naša spomienka ' + (i + 1); img.loading = 'lazy'; frame.append(img); gallery.append(frame); });
+  const footer = el('p', c.flashbackFooter || ''); footer.className = 'flashback-footer';
+  wrap.append(date, quote, attribution);
+  if (photos.length) wrap.append(gallery);
+  else wrap.append(el('p', 'Fotky sa ešte pripravujú. ♡'));
+  if (footer.textContent) wrap.append(footer);
+  d.append(wrap);
 }
 function renderGiftPick(d, c, n) {
   const prizes = Array.isArray(c.prizes) ? c.prizes.slice(0, 4) : [];

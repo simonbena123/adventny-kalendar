@@ -66,6 +66,7 @@ function show(n) {
     if (c.type === 'wordle') renderWordle(d, c);
     else if (c.type === 'riddle') renderRiddle(d, c);
     else if (c.type === 'matching_game') renderMatchingGame(d, c);
+    else if (c.type === 'quote_matching_game') renderQuoteMatchingGame(d, c);
     else if (c.type === 'gift_pick') renderGiftPick(d, c, n);
     else if (c.type === 'letter') renderLetter(d, c);
     else if (c.type === 'voucher') renderVoucher(d, c, n);
@@ -265,6 +266,42 @@ function renderRiddle(d, c) {
   }
   input.addEventListener('keydown', e => { if (e.key === 'Enter') verify(); });
   d.append(input, check, hint, msg);
+}
+function renderQuoteMatchingGame(d, c) {
+  d.append(el('h3', c.title || 'Kto to povedal? ♡'));
+  if (c.text) { const p = el('p', c.text); p.style.whiteSpace = 'pre-wrap'; d.append(p); }
+  const pairs = shuffle(Array.isArray(c.pairs) ? c.pairs.slice(0, 4) : []);
+  if (pairs.length !== 4 || pairs.some(x => !x || typeof x.quote !== 'string' || !['Šimon', 'Lenka'].includes(x.person))) {
+    d.append(el('p', 'Minihra ešte nie je kompletne pripravená. ♡')); return;
+  }
+  const area = el('div'); area.style.cssText = 'display:grid;gap:10px;margin-top:16px';
+  const status = el('p', 'Pri každej hláške vyber, kto ju povedal. ♡');
+  let found = 0;
+  pairs.forEach(pair => {
+    const card = el('section');
+    card.style.cssText = 'padding:13px;border:1px solid #d8b9b5;border-radius:14px;background:#fffaf0;text-align:center';
+    const quote = el('p', '„' + pair.quote + '“');
+    quote.style.cssText = 'font:italic 17px/1.5 Georgia,serif;color:#742e3c;margin:4px 0 12px;white-space:pre-wrap';
+    const choices = el('div'); choices.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px';
+    ['Šimon', 'Lenka'].forEach(person => {
+      const b = action(person, () => {
+        if (b.disabled) return;
+        if (person === pair.person) {
+          b.disabled = true; b.textContent = person + ' ✓'; b.style.background = '#dce8d8'; b.style.borderColor = '#8ba58a';
+          choices.querySelectorAll('button').forEach(x => { x.disabled = true; if (x !== b) x.style.opacity = '.4'; });
+          card.style.borderColor = '#8ba58a'; found++;
+          status.textContent = found === 4 ? (c.success || 'Všetky hlášky si správne priradila! 😂♡') : 'Správne! Máš ' + found + ' zo 4. ♡';
+        } else {
+          status.textContent = 'Toto nie je ono, skús ešte raz. 😂';
+          b.disabled = true; b.style.opacity = '.4';
+        }
+      });
+      b.style.cssText += ';min-height:42px;border-radius:10px';
+      choices.append(b);
+    });
+    card.append(quote, choices); area.append(card);
+  });
+  d.append(area, status);
 }
 function renderMatchingGame(d, c) {
   d.append(el('h3', c.title || 'Naše spoločné spomienky ♡'));

@@ -82,13 +82,15 @@ function renderPhotoFlashback(d, c) {
   const date = el('div', c.flashbackDate || '13. DECEMBER 2025'); date.className = 'flashback-date';
   const quote = el('h3', '„' + (c.flashbackQuote || '') + '“'); quote.className = 'flashback-quote';
   const attribution = el('p', c.flashbackAttribution || ''); attribution.className = 'flashback-attribution';
+  const center = el('div'); center.className = 'flashback-center'; center.append(quote, attribution);
   const photos = Array.isArray(c.gallery) ? c.gallery.slice(0, 16) : [];
   const gallery = el('div'); gallery.className = 'flashback-gallery';
-  photos.forEach((src, i) => { const frame = el('figure'); frame.className = 'flashback-photo photo-' + (i % 6); const img = el('img'); img.src = src; img.alt = 'Naša spomienka ' + (i + 1); img.loading = 'lazy'; frame.append(img); gallery.append(frame); });
+  photos.forEach((src, i) => { const frame = el('figure'); frame.className = 'flashback-photo photo-' + i; const img = el('img'); img.src = src; img.alt = 'Naša spomienka ' + (i + 1); img.loading = 'lazy'; frame.append(img); gallery.append(frame); });
+  gallery.append(center);
   const footer = el('p', c.flashbackFooter || ''); footer.className = 'flashback-footer';
-  wrap.append(date, quote, attribution);
+  wrap.append(date);
   if (photos.length) wrap.append(gallery);
-  else wrap.append(el('p', 'Fotky sa ešte pripravujú. ♡'));
+  else { gallery.classList.add('flashback-empty'); gallery.append(center); wrap.append(gallery); }
   if (footer.textContent) wrap.append(footer);
   d.append(wrap);
 }

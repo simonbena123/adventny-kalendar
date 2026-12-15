@@ -64,7 +64,7 @@ function show(n) {
   else {
     markOpened(n);
     if (c.type === 'memory_game') renderMemoryGame(d, c);
-    if (c.type === 'wordle') renderWordle(d, c);
+    else if (c.type === 'wordle') renderWordle(d, c);
     else if (c.type === 'riddle') renderRiddle(d, c);
     else if (c.type === 'matching_game') renderMatchingGame(d, c);
     else if (c.type === 'quote_matching_game') renderQuoteMatchingGame(d, c);

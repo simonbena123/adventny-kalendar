@@ -63,6 +63,7 @@ function show(n) {
   else if (!c) d.append(el('p', 'Prekvapenie sa ešte pripravuje. ♡'));
   else {
     markOpened(n);
+    if (c.type === 'memory_game') renderMemoryGame(d, c);
     if (c.type === 'wordle') renderWordle(d, c);
     else if (c.type === 'riddle') renderRiddle(d, c);
     else if (c.type === 'matching_game') renderMatchingGame(d, c);
@@ -143,6 +144,48 @@ function renderGiftPick(d, c, n) {
     grid.append(b);
   });
   wrap.append(intro, grid); d.append(wrap); reveal();
+}
+function renderMemoryGame(d, c) {
+  d.append(el('h3', c.title || 'Pexeso našich spomienok ♡'));
+  if (c.text) { const intro = el('p', c.text); intro.style.cssText = 'white-space:pre-wrap;text-align:center;line-height:1.55'; d.append(intro); }
+  const symbols = ['💗','🌙','🌷','🧸','🍓','🦋','🐻','🍒','⭐','🎀','☀️','🐱','🍯','🌸','💌','🐰','🍋','✨'];
+  const deck = shuffle(symbols.flatMap((symbol, pair) => [{symbol,pair},{symbol,pair}]));
+  const board = el('div');
+  board.style.cssText = 'display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px auto;max-width:440px';
+  const status = el('p', 'Nájdi všetkých 18 dvojíc. Veľa šťastia, bubi! ♡');
+  status.style.cssText = 'text-align:center;min-height:42px;font-size:14px';
+  const stats = el('p', 'Nájdené dvojice: 0/18 · Ťahy: 0');
+  stats.style.cssText = 'text-align:center;font-weight:600;color:#742e3c';
+  let first = null, locked = false, found = 0, moves = 0;
+  const buttons = [];
+  function paintStats() { stats.textContent = 'Nájdené dvojice: ' + found + '/18 · Ťahy: ' + moves; }
+  deck.forEach((card, index) => {
+    const b = el('button', '♡');
+    b.type = 'button'; b.setAttribute('aria-label', 'Zakrytá kartička');
+    b.style.cssText = 'aspect-ratio:3/4;min-width:0;border:1px solid #d8b9b5;border-radius:12px;background:linear-gradient(145deg,#fff8ef,#f0d9df);color:#742e3c;font:700 clamp(20px,6vw,32px) system-ui;box-shadow:0 3px 8px #742e3c12;transition:transform .18s,background .18s';
+    b.addEventListener('click', () => {
+      if (locked || b.disabled || b.dataset.flipped === '1') return;
+      b.dataset.flipped = '1'; b.textContent = card.symbol; b.setAttribute('aria-label', 'Odkrytá kartička');
+      b.style.background = '#fffaf2'; b.style.transform = 'rotateY(180deg)';
+      if (first === null) { first = index; return; }
+      moves++; const firstIndex = first; first = null;
+      if (deck[firstIndex].pair === card.pair) {
+        found++; [buttons[firstIndex], b].forEach(x => { x.disabled = true; x.style.background = '#e6eee2'; x.style.borderColor = '#a5b99c'; x.style.opacity = '.82'; });
+        paintStats();
+        if (found === 18) { status.textContent = c.success || 'Našla si všetkých 18 dvojíc! Každá jedna mi pripomína, aké mám šťastie, že ťa mám. ♡'; status.style.fontWeight = '700'; }
+        else status.textContent = 'Jupíí, našla si dvojicu! Pokračuj, bubi. ♡';
+      } else {
+        locked = true; status.textContent = 'Nie sú to rovnaké kartičky. Skús ešte raz! ♡'; paintStats();
+        setTimeout(() => {
+          [buttons[firstIndex], b].forEach(x => { x.dataset.flipped = '0'; x.textContent = '♡'; x.setAttribute('aria-label','Zakrytá kartička'); x.style.background = 'linear-gradient(145deg,#fff8ef,#f0d9df)'; x.style.transform = ''; });
+          locked = false;
+        }, 850);
+      }
+    });
+    buttons.push(b); board.append(b);
+  });
+  const reset = action('Zamiešať a hrať znova ↻', () => renderMemoryGame(d, c));
+  d.append(stats, board, status, reset);
 }
 function renderText(d, c) {
   if (c.title) d.append(el('h3', c.title));

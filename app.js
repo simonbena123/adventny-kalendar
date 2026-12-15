@@ -152,7 +152,7 @@ function renderMemoryGame(d, c) {
   if (!photos) { d.append(el('p', 'Fotky do pexesa sa nepodarilo načítať. ♡')); return; }
   const deck = shuffle(photos.flatMap((src, pair) => [{src,pair},{src,pair}]));
   const board = el('div');
-  board.style.cssText = 'display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px auto;max-width:440px';
+  board.className = 'memory-board'; board.style.cssText = 'display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:16px auto;width:100%;max-width:560px';
   const status = el('p', 'Nájdi všetkých 18 dvojíc. Veľa šťastia, bubi! ♡');
   status.style.cssText = 'text-align:center;min-height:42px;font-size:14px';
   const stats = el('p', 'Nájdené dvojice: 0/18 · Ťahy: 0');
@@ -163,7 +163,7 @@ function renderMemoryGame(d, c) {
   deck.forEach((card, index) => {
     const b = el('button', '♡');
     b.type = 'button'; b.setAttribute('aria-label', 'Zakrytá kartička');
-    b.style.cssText = 'aspect-ratio:3/4;min-width:0;border:1px solid #d8b9b5;border-radius:12px;background:linear-gradient(145deg,#fff8ef,#f0d9df);color:#742e3c;font:700 clamp(20px,6vw,32px) system-ui;box-shadow:0 3px 8px #742e3c12;transition:transform .18s,background .18s';
+    b.style.cssText = 'aspect-ratio:1;min-width:0;padding:2px;border:1px solid #d8b9b5;border-radius:9px;background:linear-gradient(145deg,#fff8ef,#f0d9df);color:#742e3c;font:700 clamp(20px,6vw,32px) system-ui;box-shadow:0 3px 8px #742e3c12;transition:transform .18s,background .18s';
     b.addEventListener('click', () => {
       if (locked || b.disabled || b.dataset.flipped === '1') return;
       b.dataset.flipped = '1'; b.replaceChildren(); const img = el('img'); img.src = card.src; img.alt = 'Spomienka'; img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:9px;display:block'; b.append(img); b.setAttribute('aria-label', 'Odkrytá kartička');

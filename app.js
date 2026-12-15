@@ -148,8 +148,9 @@ function renderGiftPick(d, c, n) {
 function renderMemoryGame(d, c) {
   d.append(el('h3', c.title || 'Pexeso našich spomienok ♡'));
   if (c.text) { const intro = el('p', c.text); intro.style.cssText = 'white-space:pre-wrap;text-align:center;line-height:1.55'; d.append(intro); }
-  const symbols = ['💗','🌙','🌷','🧸','🍓','🦋','🐻','🍒','⭐','🎀','☀️','🐱','🍯','🌸','💌','🐰','🍋','✨'];
-  const deck = shuffle(symbols.flatMap((symbol, pair) => [{symbol,pair},{symbol,pair}]));
+  const photos = Array.isArray(c.memoryPhotos) && c.memoryPhotos.length === 18 ? c.memoryPhotos : null;
+  if (!photos) { d.append(el('p', 'Fotky do pexesa sa nepodarilo načítať. ♡')); return; }
+  const deck = shuffle(photos.flatMap((src, pair) => [{src,pair},{src,pair}]));
   const board = el('div');
   board.style.cssText = 'display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px auto;max-width:440px';
   const status = el('p', 'Nájdi všetkých 18 dvojíc. Veľa šťastia, bubi! ♡');
@@ -165,7 +166,7 @@ function renderMemoryGame(d, c) {
     b.style.cssText = 'aspect-ratio:3/4;min-width:0;border:1px solid #d8b9b5;border-radius:12px;background:linear-gradient(145deg,#fff8ef,#f0d9df);color:#742e3c;font:700 clamp(20px,6vw,32px) system-ui;box-shadow:0 3px 8px #742e3c12;transition:transform .18s,background .18s';
     b.addEventListener('click', () => {
       if (locked || b.disabled || b.dataset.flipped === '1') return;
-      b.dataset.flipped = '1'; b.textContent = card.symbol; b.setAttribute('aria-label', 'Odkrytá kartička');
+      b.dataset.flipped = '1'; b.replaceChildren(); const img = el('img'); img.src = card.src; img.alt = 'Spomienka'; img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:9px;display:block'; b.append(img); b.setAttribute('aria-label', 'Odkrytá kartička');
       b.style.background = '#fffaf2'; b.style.transform = 'rotateY(180deg)';
       if (first === null) { first = index; return; }
       moves++; const firstIndex = first; first = null;
@@ -177,7 +178,7 @@ function renderMemoryGame(d, c) {
       } else {
         locked = true; status.textContent = 'Nie sú to rovnaké kartičky. Skús ešte raz! ♡'; paintStats();
         setTimeout(() => {
-          [buttons[firstIndex], b].forEach(x => { x.dataset.flipped = '0'; x.textContent = '♡'; x.setAttribute('aria-label','Zakrytá kartička'); x.style.background = 'linear-gradient(145deg,#fff8ef,#f0d9df)'; x.style.transform = ''; });
+          [buttons[firstIndex], b].forEach(x => { x.dataset.flipped = '0'; x.replaceChildren(document.createTextNode('♡')); x.setAttribute('aria-label','Zakrytá kartička'); x.style.background = 'linear-gradient(145deg,#fff8ef,#f0d9df)'; x.style.transform = ''; });
           locked = false;
         }, 850);
       }

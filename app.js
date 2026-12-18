@@ -63,7 +63,8 @@ function show(n) {
   else if (!c) d.append(el('p', 'Prekvapenie sa ešte pripravuje. ♡'));
   else {
     markOpened(n);
-    if (c.type === 'memory_game') renderMemoryGame(d, c);
+    if (c.type === 'puzzle') renderPuzzle(d, c);
+    else if (c.type === 'memory_game') renderMemoryGame(d, c);
     else if (c.type === 'wordle') renderWordle(d, c);
     else if (c.type === 'riddle') renderRiddle(d, c);
     else if (c.type === 'matching_game') renderMatchingGame(d, c);
@@ -145,6 +146,7 @@ function renderGiftPick(d, c, n) {
   });
   wrap.append(intro, grid); d.append(wrap); reveal();
 }
+function renderPuzzle(d,c){d.append(el('h3',c.title||'Puzzle našej spomienky ♡'));if(c.text){const p=el('p',c.text);p.style.cssText='white-space:pre-wrap;text-align:center;line-height:1.55';d.append(p)}if(!c.puzzleSrc){d.append(el('p','Fotku puzzle sa nepodarilo načítať. ♡'));return}const size=10,total=100,board=el('div'),status=el('p','Poskladaj všetkých 100 dielikov. Vyber dva dieliky a vymeň ich. ♡'),stats=el('p','Správne dieliky: 0/100 · Ťahy: 0');board.style.cssText='display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;width:100%;max-width:620px;margin:16px auto;touch-action:manipulation';status.style.cssText='text-align:center;min-height:42px;font-size:14px';stats.style.cssText='text-align:center;font-weight:600;color:#742e3c';let tiles=shuffle(Array.from({length:total},(_,i)=>i)),selected=null,moves=0,solved=false;const buttons=[];function paint(){let correct=0;tiles.forEach((tile,slot)=>{const b=buttons[slot];b.style.backgroundPosition=(tile%size*100/(size-1))+'% '+(Math.floor(tile/size)*100/(size-1))+'%';b.style.outline=selected===slot?'2px solid #a75c6a':'';if(tile===slot)correct++});stats.textContent='Správne dieliky: '+correct+'/100 · Ťahy: '+moves;if(correct===total){solved=true;status.textContent=c.success||'Podarilo sa ti poskladať nás! ❤️ Vedel som, že to zvládneš, bubi. ♡';status.style.fontWeight='700'}}function reset(){tiles=shuffle(Array.from({length:total},(_,i)=>i));selected=null;moves=0;solved=false;status.textContent='Skús to znova, bubi. ♡';paint()}for(let i=0;i<total;i++){const b=el('button');b.type='button';b.setAttribute('aria-label','Dielik '+(i+1));b.style.cssText='aspect-ratio:1;min-width:0;padding:0;border:1px solid #fff8f0;border-radius:2px;background-image:url("'+c.puzzleSrc+'");background-size:1000% 1000%;background-repeat:no-repeat;cursor:pointer;touch-action:manipulation';b.addEventListener('click',()=>{if(solved)return;if(selected===null){selected=i;paint();return}if(selected===i){selected=null;paint();return}[tiles[selected],tiles[i]]=[tiles[i],tiles[selected]];selected=null;moves++;paint()});buttons.push(b);board.append(b)}d.append(stats,board,status,action('Zamiešať dieliky znova ↻',reset));paint()}
 function renderMemoryGame(d, c) {
   d.append(el('h3', c.title || 'Pexeso našich spomienok ♡'));
   if (c.text) { const intro = el('p', c.text); intro.style.cssText = 'white-space:pre-wrap;text-align:center;line-height:1.55'; d.append(intro); }
